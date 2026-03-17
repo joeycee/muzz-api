@@ -1,0 +1,73 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'bookings/admin/calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+  <div class="calendar-shell">
+    <div class="calendar-toolbar">
+      <div>
+        <h1>{{ calendar.month_label }}</h1>
+        <p>All dates are available by default. Only paid/confirmed bookings and manual blocks consume time.</p>
+      </div>
+      <div class="calendar-actions">
+        <a class="button" href="{% url 'admin:bookings_booking_changelist' %}">Booking List</a>
+        <a class="button" href="{% url 'admin:bookings_availabilityslot_changelist' %}">Manual Blocks</a>
+        <a class="button default" href="{% url 'admin:bookings_availabilityslot_add' %}">Add Block</a>
+      </div>
+    </div>
+
+    <div class="calendar-legend">
+      <span class="legend-pill legend-available">Available</span>
+      <span class="legend-pill legend-booked">Confirmed booking</span>
+      <span class="legend-pill legend-partial">Partial block</span>
+      <span class="legend-pill legend-blocked">Blocked all day</span>
+      <span class="legend-pill legend-mixed">Mixed day</span>
+    </div>
+
+    <div class="calendar-nav">
+      <a href="{% url 'admin:bookings_booking_calendar_month' calendar.previous_month.year calendar.previous_month.month %}">&larr; {{ calendar.previous_month|date:"F Y" }}</a>
+      <a href="{% url 'admin:bookings_booking_calendar' %}">Today</a>
+      <a href="{% url 'admin:bookings_booking_calendar_month' calendar.next_month.year calendar.next_month.month %}">{{ calendar.next_month|date:"F Y" }} &rarr;</a>
+    </div>
+
+    <div class="calendar-grid">
+      <div class="calendar-weekdays">
+        <div>Mon</div>
+        <div>Tue</div>
+        <div>Wed</div>
+        <div>Thu</div>
+        <div>Fri</div>
+        <div>Sat</div>
+        <div>Sun</div>
+      </div>
+      {% for week in calendar.weeks %}
+        <div class="calendar-week">
+          {% for day in week %}
+            <div class="calendar-day calendar-day--{{ day.status }}{% if not day.in_month %} calendar-day--muted{% endif %}{% if day.date == calendar.today %} calendar-day--today{% endif %}">
+              <div class="calendar-day__header">
+                <a href="{{ day.detail_url }}">{{ day.date.day }}</a>
+                <a class="calendar-day__block-link" href="{% url 'admin:bookings_availabilityslot_add' %}?date={{ day.date|date:'Y-m-d' }}">+ block</a>
+              </div>
+              <div class="calendar-day__entries">
+                {% if day.entries %}
+                  {% for entry in day.entries|slice:":3" %}
+                    <a class="calendar-entry calendar-entry--{{ entry.kind }}" href="{{ entry.admin_url }}">{{ entry.label }}</a>
+                  {% endfor %}
+                  {% if day.entries|length > 3 %}
+                    <a class="calendar-more" href="{{ day.detail_url }}">View {{ day.entries|length }} items</a>
+                  {% endif %}
+                {% else %}
+                  <span class="calendar-empty">Free</span>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

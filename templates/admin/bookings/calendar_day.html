@@ -1,0 +1,35 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'bookings/admin/calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+  <div class="calendar-shell">
+    <div class="calendar-toolbar">
+      <div>
+        <h1>{{ target_date|date:"F j, Y" }}</h1>
+        <p>Day detail combining confirmed bookings and manual unavailable slots.</p>
+      </div>
+      <div class="calendar-actions">
+        <a class="button" href="{{ calendar_url }}">Back to Calendar</a>
+        <a class="button default" href="{{ add_block_url }}">Add Block</a>
+      </div>
+    </div>
+
+    <div class="calendar-day-detail">
+      {% if entries %}
+        {% for entry in entries %}
+          <div class="calendar-detail-row calendar-detail-row--{{ entry.kind }}">
+            <div class="calendar-detail-row__type">{{ entry.kind|title }}</div>
+            <div class="calendar-detail-row__label"><a href="{{ entry.admin_url }}">{{ entry.label }}</a></div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="calendar-detail-empty">No confirmed bookings or manual blocks on this date.</div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

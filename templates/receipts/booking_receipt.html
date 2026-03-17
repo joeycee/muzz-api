@@ -1,0 +1,19 @@
+<html>
+  <body>
+    <h1>{{ document_type }}</h1>
+    <p>Receipt number: {{ document_number }}</p>
+    <p>Booking reference: #{{ booking.id }}</p>
+    <p>Customer: {{ customer_name }}</p>
+    <p>Email: {{ customer_email }}</p>
+    <p>Performance: {{ booking.performance_option.name }}</p>
+    <p>Event date: {{ booking.event_date }} at {{ booking.event_time }}</p>
+    <p>Venue: {{ booking.venue }}</p>
+    <ul>
+      {% for item in line_items %}
+      <li>{{ item.name }} x {{ item.quantity }} - {{ item.line_total }} {{ currency }}</li>
+      {% endfor %}
+    </ul>
+    <p>Total: {{ total_amount }} {{ currency }}</p>
+    <p>Payment status: {{ payment.status }}</p>
+  </body>
+</html>

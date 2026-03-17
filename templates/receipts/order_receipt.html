@@ -1,0 +1,15 @@
+<html>
+  <body>
+    <h1>{{ document_type }}</h1>
+    <p>Receipt number: {{ document_number }}</p>
+    <p>Order reference: #{{ order.id }}</p>
+    <p>Customer: {{ customer_name }}</p>
+    <p>Email: {{ customer_email }}</p>
+    <p>Total paid: {{ total_amount }} {{ currency }}</p>
+    <ul>
+      {% for item in line_items %}
+      <li>{{ item.name }} x {{ item.quantity }} - {{ item.line_total }} {{ currency }}</li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>

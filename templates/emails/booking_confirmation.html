@@ -1,0 +1,11 @@
+<html>
+  <body>
+    <h1>Booking deposit confirmed</h1>
+    <p>Hi {{ booking.customer_name }},</p>
+    <p>Your deposit for {{ booking.performance_option.name }} has been received.</p>
+    <p>Receipt number: {{ document_number }}</p>
+    <p>Event date: {{ booking.event_date }} at {{ booking.event_time }}</p>
+    <p>Venue: {{ booking.venue }}</p>
+    <p>Deposit paid: {{ total_amount }} {{ currency }}</p>
+  </body>
+</html>
