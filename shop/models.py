@@ -14,6 +14,10 @@ class Product(TimeStampedModel):
         DIGITAL_SINGLE = "digital_single", "Digital single"
         DIGITAL_ALBUM = "digital_album", "Digital album"
 
+    class SizeProfile(models.TextChoices):
+        NONE = "none", "No sizing"
+        CLOTHING = "clothing", "Clothing"
+
     name = models.CharField(max_length=255)
     slug = models.SlugField(unique=True, max_length=255)
     description = models.TextField(blank=True)
@@ -24,6 +28,11 @@ class Product(TimeStampedModel):
         max_length=20,
         choices=ProductType.choices,
         default=ProductType.PHYSICAL,
+    )
+    size_profile = models.CharField(
+        max_length=20,
+        choices=SizeProfile.choices,
+        default=SizeProfile.NONE,
     )
     active = models.BooleanField(default=True)
 
@@ -55,6 +64,16 @@ class Product(TimeStampedModel):
     @property
     def has_downloadable_files(self) -> bool:
         return self.digital_tracks.exists()
+
+    @property
+    def has_size_options(self) -> bool:
+        return self.size_profile == self.SizeProfile.CLOTHING
+
+    @property
+    def available_sizes(self) -> list[str]:
+        if not self.has_size_options:
+            return []
+        return [choice for choice, _label in OrderItem.Size.choices]
 
 
 class ProductImage(TimeStampedModel):
@@ -153,9 +172,19 @@ class Order(TimeStampedModel):
 
 
 class OrderItem(TimeStampedModel):
+    class Size(models.TextChoices):
+        XXL = "2XL", "2XL"
+        XL = "XL", "XL"
+        L = "L", "L"
+        M = "M", "M"
+        S = "S", "S"
+        XS = "XS", "XS"
+        XXS = "XXS", "XXS"
+
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="order_items")
     quantity = models.PositiveIntegerField()
+    size = models.CharField(max_length=5, choices=Size.choices, blank=True)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     line_total = models.DecimalField(max_digits=10, decimal_places=2)
 

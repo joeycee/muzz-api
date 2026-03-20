@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <style>
+      @page { margin: 20mm 16mm; }
+      body { margin: 0; color: #1f2933; font-family: DejaVu Sans, sans-serif; font-size: 12px; line-height: 1.55; background: #efe7da; }
+      .sheet { background: #fffdf7; border: 1px solid #fcd34d; border-radius: 20px; overflow: hidden; }
+      .hero { padding: 28px 32px; color: #fff; background: linear-gradient(135deg, #14532d 0%, #ca8a04 100%); }
+      .hero img { width: 160px; height: auto; margin-bottom: 18px; }
+      .eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.28em; opacity: 0.8; }
+      h1 { margin: 10px 0 8px; font-size: 28px; line-height: 1.1; }
+      .hero p { margin: 0; font-size: 13px; opacity: 0.92; }
+      .content { padding: 28px 32px 32px; }
+      .banner { margin-bottom: 22px; padding: 14px 16px; border-radius: 14px; background: #dcfce7; color: #166534; font-size: 14px; font-weight: 700; }
+      .section-title { margin: 24px 0 10px; color: #0f172a; font-size: 13px; font-weight: 700; }
+      table { width: 100%; border-collapse: collapse; }
+      .detail-table td { padding: 6px 0; vertical-align: top; }
+      .detail-label { width: 32%; color: #64748b; }
+      .item-table th, .item-table td { padding: 12px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+      .item-table th { color: #64748b; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; }
+      .align-right { text-align: right; }
+      .muted { color: #64748b; }
+      .totals-wrap { margin-top: 20px; margin-left: auto; width: 280px; }
+      .totals-table td { padding: 7px 0; }
+      .totals-table .strong td { padding-top: 12px; border-top: 1px solid #cbd5e1; color: #0f172a; font-size: 14px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div class="sheet">
+      <div class="hero">
+        <img src="{{ brand_logo_src }}" alt="{{ brand_name }}">
+        <div class="eyebrow">{{ document_type }}</div>
+        <h1>{{ headline }}</h1>
+        <p>{{ summary_text }}</p>
+      </div>
+      <div class="content">
+        <div class="banner">{{ celebration_text }}</div>
+        <div class="section-title">Booking Snapshot</div>
+        <table class="detail-table">
+          <tr><td class="detail-label">Booking Reference</td><td>#{{ booking.id }}</td></tr>
+          <tr><td class="detail-label">Receipt Number</td><td>{{ document_number }}</td></tr>
+          <tr><td class="detail-label">Customer</td><td>{{ customer_name }}</td></tr>
+          <tr><td class="detail-label">Email</td><td>{{ customer_email }}</td></tr>
+          <tr><td class="detail-label">Phone</td><td>{{ booking.phone }}</td></tr>
+          <tr><td class="detail-label">Performance</td><td>{{ booking.performance_option.name }}</td></tr>
+          <tr><td class="detail-label">Event Date</td><td>{{ booking.event_date }} at {{ booking.event_time }}</td></tr>
+          <tr><td class="detail-label">Venue</td><td>{{ booking.venue }}</td></tr>
+          <tr><td class="detail-label">Location</td><td>{{ booking.location|default:"-" }}</td></tr>
+          <tr><td class="detail-label">Notes</td><td>{{ booking.notes|default:"-" }}</td></tr>
+        </table>
+        <div class="section-title">Payment Snapshot</div>
+        <table class="item-table">
+          <thead>
+            <tr><th>Item</th><th>Qty</th><th class="align-right">Unit Price</th><th class="align-right">Line Total</th></tr>
+          </thead>
+          <tbody>
+            {% for item in line_items %}
+            <tr>
+              <td><div>{{ item.name }}</div><div class="muted">{{ item.description }}</div></td>
+              <td>{{ item.quantity }}</td>
+              <td class="align-right">{{ item.unit_price }} {{ currency }}</td>
+              <td class="align-right">{{ item.line_total }} {{ currency }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="totals-wrap">
+          <table class="totals-table">
+            <tr><td class="muted">Performance Total</td><td class="align-right">{{ subtotal_amount }} {{ currency }}</td></tr>
+            <tr><td class="muted">Deposit Paid</td><td class="align-right">{{ paid_amount }} {{ currency }}</td></tr>
+            <tr><td class="muted">Balance Remaining</td><td class="align-right">{{ balance_due }} {{ currency }}</td></tr>
+            <tr class="strong"><td>Confirmed Payment</td><td class="align-right">{{ total_amount }} {{ currency }}</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

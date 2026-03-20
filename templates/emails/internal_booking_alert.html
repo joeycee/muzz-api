@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <body style="margin:0; padding:24px; background:#efe7da; font-family:Arial, sans-serif; color:#1f2933;">
+    <div style="max-width:640px; margin:0 auto; background:#fffdf7; border-radius:24px; overflow:hidden; box-shadow:0 24px 60px rgba(120, 53, 15, 0.16);">
+      <div style="padding:32px; background:linear-gradient(135deg, #14532d 0%, #ca8a04 100%); color:#ffffff;">
+        <div style="display:inline-block; margin-bottom:24px; padding:10px 14px; border:1px solid rgba(255,255,255,0.28); border-radius:999px; font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">{{ brand_name }}</div>
+        <div style="font-size:12px; letter-spacing:0.18em; text-transform:uppercase; opacity:0.78;">{{ document_type }}</div>
+        <h1 style="margin:12px 0 8px; font-size:30px; line-height:1.15;">{{ headline }}</h1>
+        <p style="margin:0; font-size:16px; line-height:1.6; opacity:0.92;">{{ celebration_text }}</p>
+      </div>
+      <div style="padding:32px;">
+        <p style="margin:0 0 18px; font-size:16px; line-height:1.6;">A new booking deposit has been paid.</p>
+        <p style="margin:0 0 24px; font-size:15px; line-height:1.7;">Booking <strong>#{{ booking.id }}</strong> has been confirmed via Stripe. The attached PDF includes the customer details, event info, notes, deposit amount, and remaining balance.</p>
+        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;">
+          <div style="padding:16px; background:#fef3c7; border-radius:16px;">
+            <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.12em; color:#92400e;">Deposit Paid</div>
+            <div style="margin-top:8px; font-size:20px; font-weight:700; color:#78350f;">{{ paid_amount }} {{ currency }}</div>
+          </div>
+          <div style="padding:16px; background:#dcfce7; border-radius:16px;">
+            <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.12em; color:#166534;">Event Date</div>
+            <div style="margin-top:8px; font-size:20px; font-weight:700; color:#14532d;">{{ booking.event_date }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

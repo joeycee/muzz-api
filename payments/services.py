@@ -9,7 +9,12 @@ from django.utils import timezone
 import stripe
 
 from bookings.models import Booking
-from notifications.services import send_booking_confirmation_email, send_order_confirmation_email
+from notifications.services import (
+    send_booking_alert_email,
+    send_booking_confirmation_email,
+    send_order_alert_email,
+    send_order_confirmation_email,
+)
 from payments.models import Payment, StripeWebhookEvent
 from shop.models import Order
 from shop.services import reserve_order_stock, restore_order_stock
@@ -268,6 +273,10 @@ def mark_payment_succeeded(payment: Payment, *, event_id: str = "", payment_inte
             send_booking_confirmation_email(booking=booking, payment=payment)
         except Exception:
             pass
+        try:
+            send_booking_alert_email(booking=booking, payment=payment)
+        except Exception:
+            pass
 
     if payment.order:
         order = payment.order
@@ -282,6 +291,10 @@ def mark_payment_succeeded(payment: Payment, *, event_id: str = "", payment_inte
         )
         try:
             send_order_confirmation_email(order=order, payment=payment)
+        except Exception:
+            pass
+        try:
+            send_order_alert_email(order=order, payment=payment)
         except Exception:
             pass
     return payment

@@ -7,6 +7,7 @@ class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
     autocomplete_fields = ("product",)
+    fields = ("product", "quantity", "size", "unit_price", "line_total")
 
 
 class ProductImageInline(admin.TabularInline):
@@ -23,8 +24,8 @@ class DigitalTrackInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "product_type", "price", "stock", "active")
-    list_filter = ("active", "product_type")
+    list_display = ("name", "product_type", "size_profile", "price", "stock", "active")
+    list_filter = ("active", "product_type", "size_profile")
     search_fields = ("name", "description")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductImageInline, DigitalTrackInline]

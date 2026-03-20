@@ -1,11 +1,32 @@
-<html>
-  <body>
-    <h1>Booking deposit confirmed</h1>
-    <p>Hi {{ booking.customer_name }},</p>
-    <p>Your deposit for {{ booking.performance_option.name }} has been received.</p>
-    <p>Receipt number: {{ document_number }}</p>
-    <p>Event date: {{ booking.event_date }} at {{ booking.event_time }}</p>
-    <p>Venue: {{ booking.venue }}</p>
-    <p>Deposit paid: {{ total_amount }} {{ currency }}</p>
+<!DOCTYPE html>
+<html lang="en">
+  <body style="margin:0; padding:24px; background:#f4f1ea; font-family:Arial, sans-serif; color:#1f2933;">
+    <div style="max-width:640px; margin:0 auto; background:#ffffff; border-radius:24px; overflow:hidden; box-shadow:0 24px 60px rgba(15, 23, 42, 0.12);">
+      <div style="padding:32px; background:linear-gradient(135deg, #111827 0%, #2f3e46 100%); color:#ffffff;">
+        <div style="display:inline-block; margin-bottom:24px; padding:10px 14px; border:1px solid rgba(255,255,255,0.28); border-radius:999px; font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">{{ brand_name }}</div>
+        <div style="font-size:12px; letter-spacing:0.18em; text-transform:uppercase; opacity:0.72;">{{ document_type }}</div>
+        <h1 style="margin:12px 0 8px; font-size:30px; line-height:1.15;">{{ headline }}</h1>
+        <p style="margin:0; font-size:16px; line-height:1.6; opacity:0.88;">{{ summary_text }}</p>
+      </div>
+      <div style="padding:32px;">
+        <p style="margin:0 0 18px; font-size:16px; line-height:1.6;">Hi {{ booking.customer_name }},</p>
+        <p style="margin:0 0 24px; font-size:15px; line-height:1.7;">Your deposit has been received and your booking is now confirmed. Your attached PDF includes the event details, payment reference, and remaining balance summary.</p>
+        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin-bottom:24px;">
+          <div style="padding:16px; background:#f8fafc; border-radius:16px;">
+            <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.12em; color:#64748b;">Booking Reference</div>
+            <div style="margin-top:8px; font-size:18px; font-weight:700; color:#0f172a;">#{{ booking.id }}</div>
+          </div>
+          <div style="padding:16px; background:#f8fafc; border-radius:16px;">
+            <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.12em; color:#64748b;">Deposit Paid</div>
+            <div style="margin-top:8px; font-size:18px; font-weight:700; color:#0f172a;">{{ paid_amount }} {{ currency }}</div>
+          </div>
+        </div>
+        <p style="margin:0 0 8px; font-size:14px; color:#475569;"><strong>Receipt number:</strong> {{ document_number }}</p>
+        <p style="margin:0 0 8px; font-size:14px; color:#475569;"><strong>Performance:</strong> {{ booking.performance_option.name }}</p>
+        <p style="margin:0 0 8px; font-size:14px; color:#475569;"><strong>Event date:</strong> {{ booking.event_date }} at {{ booking.event_time }}</p>
+        <p style="margin:0 0 24px; font-size:14px; color:#475569;"><strong>Venue:</strong> {{ booking.venue }}</p>
+        <p style="margin:0; font-size:14px; line-height:1.7; color:#475569;">If anything changes before the event, reply to this email and we’ll work through it together.</p>
+      </div>
+    </div>
   </body>
 </html>

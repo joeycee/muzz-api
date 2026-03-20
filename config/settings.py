@@ -16,12 +16,12 @@ def get_list_env(name: str, default: str = "") -> list[str]:
 
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-change-me")
 DEBUG = os.getenv("DEBUG", "False").lower() in {"1", "true", "yes", "on"}
-ALLOWED_HOSTS = get_list_env("ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS = get_list_env("ALLOWED_HOSTS", "localhost,127.0.0.1,api.mitchmurraymusic.com")
 if "testserver" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append("testserver")
 CORS_ALLOWED_ORIGINS = get_list_env(
     "CORS_ALLOWED_ORIGINS",
-    "http://localhost:3000,http://127.0.0.1:3000",
+    "http://localhost:3000,http://127.0.0.1:3000,https://api.mitchmurraymusic.com,https://www.mitchmurraymusic.com",
 )
 
 INSTALLED_APPS = [
@@ -117,7 +117,7 @@ REST_FRAMEWORK = {
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
 STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
-STRIPE_CURRENCY = os.getenv("STRIPE_CURRENCY", "usd")
+STRIPE_CURRENCY = "nzd"
 FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:3000")
 BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8000")
 
@@ -127,7 +127,11 @@ EMAIL_PORT = int(os.getenv("SMTP2GO_PORT", "2525"))
 EMAIL_HOST_USER = os.getenv("SMTP2GO_USERNAME", "")
 EMAIL_HOST_PASSWORD = os.getenv("SMTP2GO_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("SMTP2GO_USE_TLS", "True").lower() in {"1", "true", "yes", "on"}
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@example.com")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@mitchmurraymusic.com")
+SMTP2GO_API_KEY = os.getenv("SMTP2GO_API_KEY", "")
+SMTP2GO_API_URL = os.getenv("SMTP2GO_API_URL", "https://api.smtp2go.com/v3/email/send")
+SMTP2GO_TIMEOUT = int(os.getenv("SMTP2GO_TIMEOUT", "15"))
+SMTP_TO = os.getenv("SMTP_TO", "")
 
 WEASYPRINT_BASE_URL = os.getenv("WEASYPRINT_BASE_URL", BACKEND_BASE_URL)
 

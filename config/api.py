@@ -7,9 +7,10 @@ class ApiRootView(APIView):
         return Response(
             {
                 "status": "ok",
-                "message": "Muzz API backend",
+                "message": "Mitch API backend",
                 "endpoints": {
                     "health": "/api/health/",
+                    "testimonials": "/api/testimonials/",
                     "bookings": "/api/bookings/",
                     "availability": "/api/bookings/availability/",
                     "products": "/api/shop/products/",

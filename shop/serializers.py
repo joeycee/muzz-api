@@ -23,6 +23,8 @@ class ProductSerializer(serializers.ModelSerializer):
     digital_tracks = DigitalTrackMetadataSerializer(many=True, read_only=True)
     is_digital = serializers.ReadOnlyField()
     has_downloadable_files = serializers.ReadOnlyField()
+    has_size_options = serializers.ReadOnlyField()
+    available_sizes = serializers.ReadOnlyField()
 
     def get_primary_image(self, obj):
         image = obj.primary_image
@@ -41,6 +43,9 @@ class ProductSerializer(serializers.ModelSerializer):
             "primary_image",
             "images",
             "product_type",
+            "size_profile",
+            "has_size_options",
+            "available_sizes",
             "is_digital",
             "has_downloadable_files",
             "digital_tracks",
@@ -50,18 +55,32 @@ class ProductSerializer(serializers.ModelSerializer):
 
 class OrderItemSerializer(serializers.ModelSerializer):
     product = ProductSerializer(read_only=True)
+    size_label = serializers.SerializerMethodField()
+
+    def get_size_label(self, obj):
+        return obj.get_size_display() if obj.size else ""
 
     class Meta:
         model = OrderItem
-        fields = ("id", "product", "quantity", "unit_price", "line_total")
+        fields = ("id", "product", "quantity", "size", "size_label", "unit_price", "line_total")
 
 
 class OrderItemCreateSerializer(serializers.ModelSerializer):
     product_id = serializers.PrimaryKeyRelatedField(source="product", queryset=Product.objects.filter(active=True))
+    size = serializers.ChoiceField(choices=OrderItem.Size.choices, required=False, allow_blank=True)
 
     class Meta:
         model = OrderItem
-        fields = ("product_id", "quantity")
+        fields = ("product_id", "quantity", "size")
+
+    def validate(self, attrs):
+        product = attrs["product"]
+        size = attrs.get("size", "")
+        if product.has_size_options and not size:
+            raise serializers.ValidationError({"size": "Size is required for clothing products."})
+        if not product.has_size_options and size:
+            raise serializers.ValidationError({"size": "Size can only be selected for clothing products."})
+        return attrs
 
 
 class OrderSerializer(serializers.ModelSerializer):

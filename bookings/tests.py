@@ -178,6 +178,9 @@ class BookingApiTests(TestCase):
         self.assertEqual(Payment.objects.count(), 1)
         self.assertTrue(second.json()["reused"])
         self.assertEqual(mock_session_create.call_count, 1)
+        payment = Payment.objects.get()
+        self.assertEqual(payment.currency, "nzd")
+        self.assertEqual(mock_session_create.call_args.kwargs["line_items"][0]["price_data"]["currency"], "nzd")
 
     @patch("payments.services.send_booking_confirmation_email")
     def test_paid_booking_appears_as_calendar_blocker(self, mock_send):

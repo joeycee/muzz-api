@@ -68,6 +68,7 @@ def create_order(*, validated_data):
             order=order,
             product=product,
             quantity=quantity,
+            size=item_data.get("size", ""),
             unit_price=product.price,
             line_total=(product.price * quantity).quantize(Decimal("0.01")),
         )

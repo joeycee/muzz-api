@@ -22,6 +22,16 @@ class ShopFlowTests(TestCase):
             stock=10,
             active=True,
         )
+        self.shirt = Product.objects.create(
+            name="Tour Tee",
+            slug="tour-tee",
+            description="Black tour t-shirt",
+            price=Decimal("45.00"),
+            stock=12,
+            product_type=Product.ProductType.PHYSICAL,
+            size_profile=Product.SizeProfile.CLOTHING,
+            active=True,
+        )
         self.digital_single = Product.objects.create(
             name="Roots Anthem",
             slug="roots-anthem",
@@ -156,7 +166,10 @@ class ShopFlowTests(TestCase):
         self.assertEqual(mock_session_create.call_count, 1)
         kwargs = mock_session_create.call_args.kwargs
         self.assertEqual(len(kwargs["line_items"]), 2)
+        self.assertEqual(kwargs["line_items"][0]["price_data"]["currency"], "nzd")
         self.assertEqual(kwargs["line_items"][-1]["price_data"]["product_data"]["name"], "Shipping")
+        payment = order.payments.get()
+        self.assertEqual(payment.currency, "nzd")
 
     @patch("payments.services.stripe.checkout.Session.create")
     def test_cancelled_payment_restores_reserved_stock(self, mock_session_create):
@@ -189,6 +202,48 @@ class ShopFlowTests(TestCase):
         body = next(item for item in response.json() if item["slug"] == self.product.slug)
         self.assertEqual(len(body["images"]), 2)
         self.assertTrue(body["primary_image"].endswith("products/gallery/poster-1.jpg"))
+
+    def test_clothing_product_exposes_available_sizes_in_api(self):
+        response = self.client.get(f"/api/shop/products/{self.shirt.slug}/")
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["size_profile"], Product.SizeProfile.CLOTHING)
+        self.assertTrue(body["has_size_options"])
+        self.assertEqual(body["available_sizes"], ["2XL", "XL", "L", "M", "S", "XS", "XXS"])
+
+    def test_clothing_order_requires_size(self):
+        response = self.client.post(
+            "/api/shop/orders/",
+            self.order_payload(items=[{"product_id": self.shirt.id, "quantity": 1}]),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Size is required for clothing products.", str(response.json()))
+
+    def test_clothing_order_accepts_valid_size_and_returns_it(self):
+        response = self.client.post(
+            "/api/shop/orders/",
+            self.order_payload(items=[{"product_id": self.shirt.id, "quantity": 1, "size": "M"}]),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        order = Order.objects.get(pk=response.json()["id"])
+        item = order.items.get()
+        self.assertEqual(item.size, "M")
+        self.assertEqual(response.json()["items"][0]["size"], "M")
+
+    def test_non_clothing_order_rejects_size(self):
+        response = self.client.post(
+            "/api/shop/orders/",
+            self.order_payload(items=[{"product_id": self.product.id, "quantity": 1, "size": "M"}]),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Size can only be selected for clothing products.", str(response.json()))
 
     def test_digital_product_metadata_is_exposed_without_raw_file_urls(self):
         response = self.client.get(f"/api/shop/products/{self.digital_album.slug}/")
