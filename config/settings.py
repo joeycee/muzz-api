@@ -14,15 +14,36 @@ def get_list_env(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in raw_value.split(",") if item.strip()]
 
 
+DEFAULT_CORS_ALLOWED_ORIGINS = (
+    "http://localhost:3000,"
+    "http://127.0.0.1:3000,"
+    "https://api.mitchmurraymusic.com,"
+    "https://mitchmurraymusic.com,"
+    "https://www.mitchmurraymusic.com"
+)
+
+
+def build_cors_allowed_origins() -> list[str]:
+    origins: list[str] = []
+    for origin in get_list_env("CORS_ALLOWED_ORIGINS", DEFAULT_CORS_ALLOWED_ORIGINS):
+        if origin not in origins:
+            origins.append(origin)
+
+    frontend_base_url = os.getenv("FRONTEND_BASE_URL", "http://localhost:3000").strip()
+    if frontend_base_url and frontend_base_url not in origins:
+        origins.append(frontend_base_url)
+
+    return origins
+
+
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-change-me")
 DEBUG = os.getenv("DEBUG", "False").lower() in {"1", "true", "yes", "on"}
 ALLOWED_HOSTS = get_list_env("ALLOWED_HOSTS", "localhost,127.0.0.1,api.mitchmurraymusic.com")
 if "testserver" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append("testserver")
-CORS_ALLOWED_ORIGINS = get_list_env(
-    "CORS_ALLOWED_ORIGINS",
-    "http://localhost:3000,http://127.0.0.1:3000,https://api.mitchmurraymusic.com,https://www.mitchmurraymusic.com",
-)
+FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:3000")
+BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8000")
+CORS_ALLOWED_ORIGINS = build_cors_allowed_origins()
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -118,8 +139,6 @@ STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
 STRIPE_PUBLIC_KEY = os.getenv("STRIPE_PUBLIC_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
 STRIPE_CURRENCY = "nzd"
-FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:3000")
-BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8000")
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = os.getenv("SMTP2GO_HOST", "mail.smtp2go.com")

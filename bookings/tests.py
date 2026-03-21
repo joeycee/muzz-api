@@ -148,6 +148,16 @@ class BookingApiTests(TestCase):
         self.assertEqual(len(body["blocks"]), 1)
         self.assertEqual(len(body["bookings"]), 1)
 
+    @override_settings(CORS_ALLOWED_ORIGINS=["https://mitchmurraymusic.com"])
+    def test_availability_lookup_returns_cors_header_for_apex_domain(self):
+        response = self.client.get(
+            f"/api/bookings/availability/?date={self.event_date.isoformat()}",
+            HTTP_ORIGIN="https://mitchmurraymusic.com",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["access-control-allow-origin"], "https://mitchmurraymusic.com")
+
     @patch("payments.services.stripe.checkout.Session.create")
     def test_duplicate_booking_checkout_session_reuses_pending_payment(self, mock_session_create):
         booking = Booking.objects.create(
